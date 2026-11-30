@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório Library API</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: uma coluna de leitura, estilo ficha de biblioteca; status como carimbos de devolução. */
+  :root {
+    --paper: #f4f6f8;
+    --card: #ffffff;
+    --ink: #17212b;
+    --muted: #5a6876;
+    --line: #d8dee5;
+    --accent: #2b5d8a;
+    --done: #2e7d4f;
+    --done-bg: #e3f2e9;
+    --wait: #a8641a;
+    --wait-bg: #fbeedd;
+    --todo: #6b5aa8;
+    --todo-bg: #ece8f7;
+    --code-bg: #eaeef2;
+    --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #11171d; --card: #19212a; --ink: #e4eaf0; --muted: #98a6b4; --line: #2c3742;
+      --accent: #7fb2e0; --done: #6fcf97; --done-bg: #183626; --wait: #f0b36a; --wait-bg: #3a2a16;
+      --todo: #b3a6ec; --todo-bg: #2a2542; --code-bg: #222c36; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #11171d; --card: #19212a; --ink: #e4eaf0; --muted: #98a6b4; --line: #2c3742;
+    --accent: #7fb2e0; --done: #6fcf97; --done-bg: #183626; --wait: #f0b36a; --wait-bg: #3a2a16;
+    --todo: #b3a6ec; --todo-bg: #2a2542; --code-bg: #222c36; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+    padding: 0 16px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding-block: 48px 72px; display: grid; gap: 56px; }
+  h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 700; letter-spacing: -0.02em; }
+  h2 { font-size: 1.6rem; font-weight: 700; }
+  h3 { font-size: 1.15rem; font-weight: 700; }
+  p { margin: 0; max-width: 65ch; }
+  code { font-family: var(--f-mono); font-size: 0.88em; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+  .eyebrow { font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  section { display: grid; gap: 20px; min-width: 0; }
+  .section-head { display: grid; gap: 6px; }
+  .section-head p { color: var(--muted); }
+
+  /* Cabeçalho */
+  header { display: grid; gap: 18px; }
+  .lede { font-size: 1.12rem; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.92rem; color: var(--muted); }
+  .meta strong { color: var(--ink); font-weight: 600; }
+
+  /* Medidor de progresso */
+  .progress { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 12px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .progress-num { font-family: var(--f-display); font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .bar { height: 12px; background: var(--code-bg); border-radius: 99px; overflow: hidden; display: flex; }
+  .bar span { display: block; height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+  /* Carimbos de status */
+  .stamp {
+    display: inline-block; font-family: var(--f-mono); font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px;
+    border: 1.5px solid currentColor; white-space: nowrap; line-height: 1.3;
+  }
+  .stamp.done { color: var(--done); background: var(--done-bg); }
+  .stamp.wait { color: var(--wait); background: var(--wait-bg); }
+  .stamp.todo { color: var(--todo); background: var(--todo-bg); }
+
+  /* Camadas da arquitetura */
+  .layers { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .layer { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 18px; border-top: 1px solid var(--line); align-items: center; }
+  .layer:first-child { border-top: 0; }
+  .layer-name { font-weight: 600; }
+  .layer-desc { grid-column: 1 / -1; color: var(--muted); font-size: 0.92rem; }
+  .flow { font-family: var(--f-mono); font-size: 0.85rem; color: var(--muted); overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+
+  /* Tabelas */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.94rem; }
+  th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+  thead th { border-top: 0; font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--code-bg); }
+  td.num { font-family: var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; width: 2.5em; }
+  .method { font-family: var(--f-mono); font-size: 0.78rem; font-weight: 500; color: var(--accent); white-space: nowrap; }
+
+  /* Passos pendentes */
+  .steps { display: grid; gap: 16px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 12px; min-width: 0; }
+  .step.highlight { border-color: var(--todo); box-shadow: 0 0 0 1px var(--todo); }
+  .step-head { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start; }
+  .step-num { font-family: var(--f-display); font-size: 1.6rem; font-weight: 700; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; min-width: 1.2em; }
+  .step-tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 0.8rem; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 10px; }
+  .tag.who { color: var(--ink); font-weight: 500; }
+  .why { color: var(--muted); }
+  .step ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .step ol ul { margin: 4px 0 0; padding-left: 1.1em; display: grid; gap: 2px; color: var(--muted); font-size: 0.94rem; }
+  .note { font-size: 0.9rem; color: var(--wait); background: var(--wait-bg); padding: 10px 14px; border-radius: 8px; }
+
+  /* Comandos */
+  pre { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono); font-size: 0.86rem; line-height: 1.55; }
+  pre .c { color: var(--muted); }
+
+  /* Ordem */
+  .order { display: grid; gap: 0; counter-reset: none; border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; }
+  .order-row { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); align-items: center; }
+  .order-row:first-child { border-top: 0; }
+  .order-row .n { font-family: var(--f-mono); color: var(--muted); }
+  footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); padding-top: 20px; }
+
+  @media (max-width: 560px) {
+    .wrap { padding-block: 28px 48px; gap: 44px; }
+    .order-row { grid-template-columns: 2em 1fr; }
+    .order-row .stamp, .order-row .tag { grid-column: 2; justify-self: start; }
+  }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">Ficha de acompanhamento · 30/11/2026</span>
+    <h1>Library API</h1>
+    <p class="lede">Onde o projeto está, o que falta e como fazer cada parte. API REST de biblioteca (livros, usuários e empréstimos) com Clean Architecture, DDD, SOLID e padrões de projeto.</p>
+    <div class="meta">
+      <span><strong>Dupla:</strong> Kaike Ferreira Alves e Pedro Victor da Silva Lima</span>
+      <span><strong>Stack:</strong> Node.js · Express · Prisma · SQLite · Zod · Jest</span>
+    </div>
+
+    <div class="progress" aria-label="Progresso estimado do projeto">
+      <div class="progress-top">
+        <div>
+          <div class="eyebrow">Progresso estimado</div>
+          <div class="progress-num">~58%</div>
+        </div>
+        <p style="color:var(--muted);font-size:0.92rem;max-width:42ch">A API já funciona de ponta a ponta. Faltam validação, a Regra 3 (TDD), Swagger e testes.</p>
+      </div>
+      <div class="bar" role="img" aria-label="30% base pronta, 28% feito agora, 42% pendente">
+        <span style="width:30%;background:var(--done)"></span>
+        <span style="width:28%;background:var(--accent)"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--done)"></i>Base já existente (~30%)</span>
+        <span><i class="dot" style="background:var(--accent)"></i>Feito nesta rodada (~28%)</span>
+        <span><i class="dot" style="background:var(--code-bg);border:1px solid var(--line)"></i>Pendente (~42%)</span>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Arquitetura</span>
+      <h2>Onde estamos, camada por camada</h2>
+      <p>A requisição entra pelas rotas e desce até o banco. O domínio não conhece Express nem Prisma.</p>
+    </div>
+    <div class="flow">Request → Routes → Controllers → Use Cases → Repositories → Prisma → SQLite</div>
+    <div class="layers">
+      <div class="layer">
+        <span class="layer-name">Domínio</span><span class="stamp done">Pronto</span>
+        <span class="layer-desc">Entidades <code>Book</code>, <code>User</code>, <code>Loan</code>, Strategy + Factory de prazo, contratos dos repositórios.</span>
+      </div>
+      <div class="layer">
+        <span class="layer-name">Infraestrutura</span><span class="stamp done">Pronto</span>
+        <span class="layer-desc">Repositórios Prisma. Empréstimo e devolução gravam o empréstimo e o estoque na mesma transação.</span>
+      </div>
+      <div class="layer">
+        <span class="layer-name">Aplicação (Use Cases)</span><span class="stamp done">Pronto</span>
+        <span class="layer-desc">14 casos de uso: CRUD de livros e usuários, criar, devolver, listar e buscar empréstimos.</span>
+      </div>
+      <div class="layer">
+        <span class="layer-name">Interfaces (HTTP)</span><span class="stamp done">Pronto</span>
+        <span class="layer-desc">Controllers, rotas, tratamento global de erros, 404, <code>app.js</code>, <code>server.js</code> e o container de dependências.</span>
+      </div>
+      <div class="layer">
+        <span class="layer-name">Validação Zod</span><span class="stamp todo">Pendente</span>
+        <span class="layer-desc">Sem ela, um cadastro com campo faltando retorna 500 em vez de 400.</span>
+      </div>
+      <div class="layer">
+        <span class="layer-name">Swagger · Testes</span><span class="stamp todo">Pendente</span>
+        <span class="layer-desc">Dependências instaladas e scripts prontos, mas nenhum arquivo criado ainda.</span>
+      </div>
+      <div class="layer">
+        <span class="layer-name">Banco de dados</span><span class="stamp done">Pronto</span>
+        <span class="layer-desc">Schema, migration e seed com cenários de demonstração (aluno atrasado, livro sem estoque).</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Domínio</span>
+      <h2>Regras de negócio</h2>
+      <p>Sete das oito regras já funcionam pela API. A Regra 3 ficou reservada para o ciclo de TDD.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Regra</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Usuário pode ter no máximo 3 empréstimos ativos</td><td><span class="stamp done">Pronto</span></td></tr>
+          <tr><td class="num">2</td><td>Prazo de 7 dias para aluno e 14 para professor</td><td><span class="stamp done">Pronto</span></td></tr>
+          <tr><td class="num">3</td><td>Usuário com empréstimo atrasado não pode pegar outro livro</td><td><span class="stamp wait">TDD</span></td></tr>
+          <tr><td class="num">4</td><td>Livro sem exemplar disponível não pode ser emprestado</td><td><span class="stamp done">Pronto</span></td></tr>
+          <tr><td class="num">5</td><td>Empréstimo diminui em 1 o estoque disponível</td><td><span class="stamp done">Pronto</span></td></tr>
+          <tr><td class="num">6</td><td>Devolução aumenta em 1 o estoque disponível</td><td><span class="stamp done">Pronto</span></td></tr>
+          <tr><td class="num">7</td><td>Empréstimo já devolvido não pode ser devolvido de novo</td><td><span class="stamp done">Pronto</span></td></tr>
+          <tr><td class="num">8</td><td>Empréstimo vencido aparece como <code>ATRASADO</code></td><td><span class="stamp done">Pronto</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">API</span>
+      <h2>Rotas disponíveis</h2>
+      <p>Todas testadas manualmente. Erros voltam no formato <code>{ "erro": "mensagem" }</code>.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Método</th><th>Rota</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td class="method">GET · POST</td><td><code>/livros</code></td><td>Listar e cadastrar livros</td></tr>
+          <tr><td class="method">GET · PUT · DELETE</td><td><code>/livros/:id</code></td><td>Buscar, atualizar e remover (409 se tiver empréstimos)</td></tr>
+          <tr><td class="method">GET · POST</td><td><code>/usuarios</code></td><td>Listar e cadastrar usuários</td></tr>
+          <tr><td class="method">GET · PUT · DELETE</td><td><code>/usuarios/:id</code></td><td>Buscar, atualizar e remover (409 se tiver empréstimos)</td></tr>
+          <tr><td class="method">GET · POST</td><td><code>/emprestimos</code></td><td>Listar (filtros <code>?usuarioId</code>, <code>?livroId</code>, <code>?status</code>) e criar</td></tr>
+          <tr><td class="method">GET</td><td><code>/emprestimos/:id</code></td><td>Buscar um empréstimo</td></tr>
+          <tr><td class="method">PATCH</td><td><code>/emprestimos/:id/devolucao</code></td><td>Registrar a devolução</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Pendências</span>
+      <h2>O que falta, passo a passo</h2>
+      <p>Na ordem sugerida. O passo 2 é o mais importante para a nota e deve ser feito pela dupla.</p>
+    </div>
+
+    <div class="steps">
+
+      <article class="step">
+        <div class="step-head">
+          <span class="step-num">0</span>
+          <h3>Enviar o código novo para o GitHub</h3>
+          <div class="step-tags"><span class="tag who">Kaike</span><span class="tag">5 min</span></div>
+        </div>
+        <p class="why">A parte nova (repositórios, use cases e HTTP) ainda está só na máquina do Kaike.</p>
+        <ol>
+          <li>Revisar os arquivos novos em <code>src/</code>.</li>
+          <li>Commit: <code>git commit -m "feat: repositories, use cases e camada HTTP"</code></li>
+          <li><code>git push</code>. O Pedro roda <code>git pull</code> em seguida.</li>
+        </ol>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <h3>Validação de entrada com Zod</h3>
+          <div class="step-tags"><span class="tag who">Kaike + Claude</span><span class="tag">Prioridade alta</span></div>
+        </div>
+        <p class="why">Cadastrar um livro sem <code>autor</code> hoje retorna 500. O certo é 400 com a lista de campos inválidos.</p>
+        <ol>
+          <li>Criar os schemas em <code>src/interfaces/validators/</code>:
+            <ul>
+              <li><code>bookSchemas.js</code>: textos não vazios e <code>quantidadeTotal</code> inteiro positivo.</li>
+              <li><code>userSchemas.js</code>: <code>email</code> com <code>z.string().email()</code> e <code>tipo</code> com <code>z.enum(TIPOS_USUARIO_VALIDOS)</code>.</li>
+              <li><code>loanSchemas.js</code>: <code>livroId</code> e <code>usuarioId</code> inteiros positivos.</li>
+              <li>Para atualizar, usar <code>.partial()</code>, que deixa todos os campos opcionais.</li>
+            </ul>
+          </li>
+          <li>Criar o middleware <code>src/interfaces/middlewares/validate.js</code>: roda <code>schema.safeParse(req.body)</code> e responde 400 se falhar.</li>
+          <li>Aplicar nas rotas de POST e PUT: <code>router.post('/', validate(createBookSchema), ...)</code></li>
+          <li>Testar com <code>npm run dev</code>, enviando um corpo incompleto.</li>
+        </ol>
+      </article>
+
+      <article class="step highlight">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <h3>TDD da Regra 3: bloquear quem tem atraso</h3>
+          <div class="step-tags"><span class="tag who">Kaike + Pedro</span><span class="tag">Mais importante para a nota</span></div>
+        </div>
+        <p class="why">O README promete um ciclo Red → Green → Refactor real. Cada etapa vira um commit separado, para ficar registrado no histórico.</p>
+        <ol>
+          <li><strong>Red: escrever o teste antes do código.</strong>
+            <ul>
+              <li>Criar <code>tests/unit/useCases/CreateLoanUseCase.test.js</code> com repositórios falsos em memória.</li>
+              <li>Cenário: usuário com um empréstimo vencido. Esperado: erro 409.</li>
+              <li>Rodar <code>npm test</code>. Ele tem que falhar. Tirar print.</li>
+              <li>Commit: <code>test: regra 3 (red)</code></li>
+            </ul>
+          </li>
+          <li><strong>Green: o mínimo de código para passar.</strong>
+            <ul>
+              <li>Em <code>CreateLoanUseCase.js</code>, no trecho marcado como "PENDENTE", verificar se algum empréstimo em aberto <code>estaAtrasado(dataEmprestimo)</code> e lançar <code>AppError</code> 409.</li>
+              <li>Rodar <code>npm test</code>. Tem que passar. Tirar print.</li>
+              <li>Commit: <code>feat: regra 3 (green)</code></li>
+            </ul>
+          </li>
+          <li><strong>Refactor: melhorar sem mudar o comportamento.</strong>
+            <ul>
+              <li>Por exemplo, extrair a verificação para um método com nome claro.</li>
+              <li>Testes continuam passando. Commit: <code>refactor: regra 3</code></li>
+            </ul>
+          </li>
+          <li>Documentar o ciclo na seção TDD do README, com os prints e os commits.</li>
+        </ol>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="step-num">3</span>
+          <h3>Documentação Swagger</h3>
+          <div class="step-tags"><span class="tag who">Kaike + Claude</span></div>
+        </div>
+        <p class="why">As dependências e o script <code>npm run swagger</code> já existem. Falta o arquivo <code>swagger.js</code>.</p>
+        <ol>
+          <li>Criar <code>swagger.js</code> na raiz com <code>swagger-autogen</code>, gerando <code>swagger.json</code>.</li>
+          <li>No <code>src/app.js</code>: <code>app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerJson))</code></li>
+          <li>Rodar <code>npm run swagger</code>, depois <code>npm run dev</code>, e abrir <code>http://localhost:3000/docs</code>.</li>
+          <li>Conferir se cada rota mostra corpo de exemplo e as respostas 201, 400, 404 e 409.</li>
+        </ol>
+        <p class="note">O autogen pode não encontrar todas as rotas por causa da forma como elas são montadas. Se acontecer, escrever o <code>swagger.json</code> à mão.</p>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="step-num">4</span>
+          <h3>Testes automatizados</h3>
+          <div class="step-tags"><span class="tag who">Kaike + Pedro + Claude</span><span class="tag">Mínimo 40% de cobertura</span></div>
+        </div>
+        <p class="why">O Jest já está configurado e o comando de cobertura falha abaixo de 40%.</p>
+        <ol>
+          <li><strong>Domínio</strong> em <code>tests/unit/</code>, que não precisa de banco:
+            <ul>
+              <li><code>Book</code>: emprestar sem estoque dá erro; estoque sobe e desce.</li>
+              <li><code>Loan</code>: atraso com data fixa; devolver duas vezes dá erro.</li>
+              <li>Strategies e Factory: 7 dias, 14 dias e tipo inválido.</li>
+            </ul>
+          </li>
+          <li><strong>Use Cases</strong> com repositórios em memória: CRUD, Regra 1, 404 e 409.</li>
+          <li><strong>Integração</strong> em <code>tests/integration/</code> com Supertest sobre <code>createApp()</code>, passando repositórios em memória ou usando um banco de teste separado.</li>
+          <li>Rodar <code>npm run test:coverage</code> e conferir se passa de 40%.</li>
+        </ol>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="step-num">5</span>
+          <h3>Atualizar o README</h3>
+          <div class="step-tags"><span class="tag who">Kaike + Claude</span></div>
+        </div>
+        <ol>
+          <li>Tabela de status, seção de endpoints, Swagger, testes e TDD.</li>
+          <li>Árvore de pastas e diagrama de arquitetura, com as camadas novas marcadas como prontas.</li>
+        </ol>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="step-num">6</span>
+          <h3>Ajustes menores</h3>
+          <div class="step-tags"><span class="tag who">Kaike + Claude</span><span class="tag">Rápido</span></div>
+        </div>
+        <ol>
+          <li>Trocar o <code>author</code> do <code>package.json</code>, que ainda diz "Integrante 1 e Integrante 2".</li>
+          <li>Criar o arquivo <code>LICENSE</code> (o README fala em MIT).</li>
+          <li>Criar <code>.env.example</code>, para não precisar copiar o <code>.env</code> do README.</li>
+        </ol>
+      </article>
+
+      <article class="step">
+        <div class="step-head">
+          <span class="step-num">7</span>
+          <h3>Frontend</h3>
+          <div class="step-tags"><span class="tag who">A decidir</span><span class="tag">Opcional</span></div>
+        </div>
+        <p class="why">Antes de tudo, conferir se o enunciado pede frontend. Se não pedir, o Swagger já serve para a apresentação.</p>
+        <ol>
+          <li>Instalar <code>cors</code> na API e liberar a origem do frontend.</li>
+          <li>Criar o projeto separado: React com Vite, ou HTML + JS puro.</li>
+          <li>Telas: livros, usuários, novo empréstimo e devoluções, com destaque para atrasados.</li>
+          <li>Mostrar as mensagens de erro que a API devolve.</li>
+        </ol>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Ambiente</span>
+      <h2>Como rodar na sua máquina</h2>
+      <p>Depois do <code>git pull</code>. Crie um arquivo <code>.env</code> na raiz antes do passo do banco.</p>
+    </div>
+    <pre><span class="c"># .env</span>
+DATABASE_URL="file:./dev.db"
+PORT=3000
+NODE_ENV=development
+
+<span class="c"># instalar e preparar o banco</span>
+npm install
+npx prisma migrate dev
+npm run seed
+
+<span class="c"># subir a API em http://localhost:3000</span>
+npm run dev</pre>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Resumo</span>
+      <h2>Ordem de execução</h2>
+    </div>
+    <div class="order">
+      <div class="order-row"><span class="n">0</span><span>Enviar o código para o GitHub</span><span class="tag who">Kaike</span></div>
+      <div class="order-row"><span class="n">1</span><span>Validação com Zod</span><span class="tag who">Kaike + Claude</span></div>
+      <div class="order-row"><span class="n">2</span><span>TDD da Regra 3</span><span class="tag who">Kaike + Pedro</span></div>
+      <div class="order-row"><span class="n">3</span><span>Swagger</span><span class="tag who">Kaike + Claude</span></div>
+      <div class="order-row"><span class="n">4</span><span>Testes automatizados</span><span class="tag who">Todos</span></div>
+      <div class="order-row"><span class="n">5</span><span>Atualizar o README</span><span class="tag who">Kaike + Claude</span></div>
+      <div class="order-row"><span class="n">6</span><span>Ajustes menores</span><span class="tag who">Kaike + Claude</span></div>
+      <div class="order-row"><span class="n">7</span><span>Frontend</span><span class="tag">Opcional</span></div>
+    </div>
+  </section>
+
+  <footer>Situação em 30/11/2026 · repositório <code>kaikehttps/library-api</code>, branch <code>main</code>.</footer>
+
+</div>
+</body>
+</html>
