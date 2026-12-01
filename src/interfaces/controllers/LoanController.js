@@ -23,22 +23,14 @@ class LoanController {
     this.getLoanById = getLoanById;
   }
 
+  // Corpo e query ja chegam validados e convertidos pelo Zod (ver loanRoutes.js).
   async create(req, res) {
-    const { livroId, usuarioId } = req.body ?? {};
-    const emprestimo = await this.createLoan.execute({
-      livroId: parseId(livroId, 'livroId'),
-      usuarioId: parseId(usuarioId, 'usuarioId'),
-    });
+    const emprestimo = await this.createLoan.execute(req.body);
     res.status(201).json(toResponse(emprestimo));
   }
 
   async list(req, res) {
-    const { usuarioId, livroId, status } = req.query;
-    const emprestimos = await this.listLoans.execute({
-      usuarioId: usuarioId === undefined ? undefined : parseId(usuarioId, 'usuarioId'),
-      livroId: livroId === undefined ? undefined : parseId(livroId, 'livroId'),
-      status,
-    });
+    const emprestimos = await this.listLoans.execute(req.query);
     res.json(emprestimos.map((emprestimo) => toResponse(emprestimo)));
   }
 

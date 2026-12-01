@@ -32,17 +32,8 @@ class CreateLoanUseCase {
     }
 
     const emprestimosEmAberto = await this.loanRepository.findNaoDevolvidosByUsuarioId(usuarioId);
-
-    // REGRA 1: no maximo 3 emprestimos ativos (atrasados tambem contam).
-    if (emprestimosEmAberto.length >= LIMITE_EMPRESTIMOS_ATIVOS) {
-      throw new AppError(
-        `O usuario ja possui ${LIMITE_EMPRESTIMOS_ATIVOS} emprestimos ativos, que e o limite permitido.`,
-        409
-      );
-    }
-
-    // REGRA 3: usuario com emprestimo atrasado nao pode fazer novo emprestimo.
-    // PENDENTE - sera implementada com TDD (ver secao "TDD" do README).
+    this.#garantirLimiteDeEmprestimos(emprestimosEmAberto);
+    this.#garantirSemAtraso(emprestimosEmAberto, dataEmprestimo);
 
     // REGRAS 4 e 5: o proprio livro valida e da baixa no estoque.
     livro.emprestarExemplar();
@@ -57,6 +48,30 @@ class CreateLoanUseCase {
     });
 
     return this.loanRepository.registrarEmprestimo(emprestimo, livro);
+  }
+
+  /** REGRA 1: no maximo 3 emprestimos ativos (atrasados tambem contam). */
+  #garantirLimiteDeEmprestimos(emprestimosEmAberto) {
+    if (emprestimosEmAberto.length >= LIMITE_EMPRESTIMOS_ATIVOS) {
+      throw new AppError(
+        `O usuario ja possui ${LIMITE_EMPRESTIMOS_ATIVOS} emprestimos ativos, que e o limite permitido.`,
+        409
+      );
+    }
+  }
+
+  /**
+   * REGRA 3 (desenvolvida com TDD): usuario com emprestimo atrasado nao pode
+   * fazer novo emprestimo. O atraso e avaliado na data do novo emprestimo,
+   * usando a propria entidade Loan (REGRA 8) - nada de comparar datas aqui.
+   */
+  #garantirSemAtraso(emprestimosEmAberto, dataReferencia) {
+    if (emprestimosEmAberto.some((emprestimo) => emprestimo.estaAtrasado(dataReferencia))) {
+      throw new AppError(
+        'O usuario possui emprestimo atrasado e nao pode realizar novo emprestimo.',
+        409
+      );
+    }
   }
 }
 

@@ -1,5 +1,7 @@
 const { Router } = require('express');
 const { asyncHandler } = require('../middlewares/asyncHandler');
+const { validate } = require('../middlewares/validate');
+const { createLoanSchema, listLoansQuerySchema } = require('../validators/loanSchemas');
 
 /** Rotas de /emprestimos. Emprestimo nao e editado nem apagado: so criado e devolvido. */
 function loanRoutes(loanController) {
@@ -7,6 +9,7 @@ function loanRoutes(loanController) {
 
   router.get(
     '/',
+    validate({ query: listLoansQuerySchema }),
     asyncHandler((req, res) => loanController.list(req, res))
   );
   router.get(
@@ -15,6 +18,7 @@ function loanRoutes(loanController) {
   );
   router.post(
     '/',
+    validate({ body: createLoanSchema }),
     asyncHandler((req, res) => loanController.create(req, res))
   );
   router.patch(

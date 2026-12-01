@@ -1,5 +1,7 @@
 const { Router } = require('express');
 const { asyncHandler } = require('../middlewares/asyncHandler');
+const { validate } = require('../middlewares/validate');
+const { createUserSchema, updateUserSchema } = require('../validators/userSchemas');
 
 /** Rotas de /usuarios. */
 function userRoutes(userController) {
@@ -15,10 +17,12 @@ function userRoutes(userController) {
   );
   router.post(
     '/',
+    validate({ body: createUserSchema }),
     asyncHandler((req, res) => userController.create(req, res))
   );
   router.put(
     '/:id',
+    validate({ body: updateUserSchema }),
     asyncHandler((req, res) => userController.update(req, res))
   );
   router.delete(

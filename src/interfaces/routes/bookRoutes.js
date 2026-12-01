@@ -1,5 +1,7 @@
 const { Router } = require('express');
 const { asyncHandler } = require('../middlewares/asyncHandler');
+const { validate } = require('../middlewares/validate');
+const { createBookSchema, updateBookSchema } = require('../validators/bookSchemas');
 
 /** Rotas de /livros. Recebe o controller pronto (montado em src/config/container.js). */
 function bookRoutes(bookController) {
@@ -15,10 +17,12 @@ function bookRoutes(bookController) {
   );
   router.post(
     '/',
+    validate({ body: createBookSchema }),
     asyncHandler((req, res) => bookController.create(req, res))
   );
   router.put(
     '/:id',
+    validate({ body: updateBookSchema }),
     asyncHandler((req, res) => bookController.update(req, res))
   );
   router.delete(
