@@ -16,6 +16,7 @@ function toData(book) {
     categoria: book.categoria,
     quantidadeTotal: book.quantidadeTotal,
     quantidadeDisponivel: book.quantidadeDisponivel,
+    sinopse: book.sinopse,
   };
 }
 

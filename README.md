@@ -37,7 +37,7 @@ O projeto está em desenvolvimento. Esta tabela reflete **exatamente** o que já
 | Testes (Jest + Supertest)                                 | ✅ Concluído |
 
 > ✅ Todos os itens planejados estão implementados. A API valida a entrada com Zod, aplica as
-> 8 regras de negócio, tem documentação interativa em `/api-docs` e 72 testes automatizados.
+> 8 regras de negócio, tem documentação interativa em `/api-docs` e 76 testes automatizados.
 
 ---
 
@@ -102,6 +102,7 @@ O objetivo acadêmico é demonstrar, em um domínio realista, a aplicação de
 - [x] Validação de entrada com Zod (erros `400` com a lista de campos inválidos)
 - [x] Documentação Swagger (OpenAPI 3) em `/api-docs`
 - [x] Testes automatizados — unitários (Jest) e de integração HTTP (Supertest)
+- [x] Front-end (HTML/CSS/JS) integrado à API, com modo claro e modo escuro preto
 
 ---
 
@@ -317,6 +318,7 @@ erDiagram
         string categoria
         int quantidadeTotal
         int quantidadeDisponivel
+        string sinopse "opcional"
         datetime createdAt
         datetime updatedAt
     }
@@ -365,9 +367,9 @@ O seed popula o banco com um cenário preparado para demonstrar as regras de neg
 | --------------------------------------- | --------------------------------------- |
 | Aluno com 1 empréstimo ativo            | Prazo de 7 dias                         |
 | Professor sem empréstimos               | Prazo de 14 dias                        |
-| Aluno com empréstimo vencido há 13 dias | Bloqueio por atraso e status `ATRASADO` |
+| Aluno com empréstimo vencido há 20 dias | Bloqueio por atraso e status `ATRASADO` |
 | Livro com `quantidadeDisponivel: 0`     | Bloqueio por falta de exemplar          |
-| 5 livros no total                       | Listagem e consultas                    |
+| 23 livros (programação e mangás) e 5 usuários | Listagem, busca e filtros |
 
 ---
 
@@ -448,7 +450,7 @@ npm run swagger   # gera swagger.json na raiz (ignorado pelo git)
 
 ## 🧪 Testes
 
-**72 testes** em 7 arquivos, todos passando. Nenhum deles precisa de banco de dados: os testes
+**76 testes** em 7 arquivos, todos passando. Nenhum deles precisa de banco de dados: os testes
 usam repositórios em memória (`tests/helpers/inMemoryRepositories.js`) que implementam os
 mesmos contratos dos repositórios Prisma. É o DIP na prática — a infraestrutura é trocada sem
 alterar nenhuma regra de negócio.
@@ -593,7 +595,7 @@ printf 'DATABASE_URL="file:./dev.db"\nPORT=3000\nNODE_ENV=development\n' > .env
 
 ```bash
 npx prisma generate     # gera o Prisma Client
-npx prisma migrate dev  # cria o banco e aplica as migrations
+npx prisma migrate dev  # cria o banco e aplica as migrations (inclui a coluna `sinopse`)
 npm run seed            # popula com dados de demonstração
 ```
 
@@ -613,7 +615,44 @@ npm run dev   # desenvolvimento, com hot reload (nodemon)
 npm start     # produção
 ```
 
-Documentação interativa: http://localhost:3000/api-docs
+Com a API no ar:
+
+| O quê                     | Endereço                           |
+| ------------------------- | ---------------------------------- |
+| **Front-end**             | http://localhost:3000              |
+| Documentação interativa   | http://localhost:3000/api-docs     |
+
+O front-end (pasta `frontend/`) é servido pelo próprio Express, na mesma origem da API, e
+consome os endpoints reais: todos os dados vêm do banco e todas as regras de negócio (limite de
+3 empréstimos, bloqueio por atraso, estoque, prazo por tipo de usuário) são aplicadas pela API —
+a tela só exibe as mensagens de erro que ela devolve. O botão de tema alterna entre claro e escuro
+(preto) e a escolha fica salva no navegador.
+
+As **capas dos livros** são as reais: o front busca a imagem pelo ISBN no
+[Open Library](https://openlibrary.org/dev/docs/api/covers), sem guardar nada no banco — um livro
+cadastrado com um ISBN válido já ganha a capa sozinho. Sem internet, ou para ISBNs sem capa, o
+front mostra uma capa gerada com o título e o autor.
+
+O **verso** (visível ao girar o livro 3D) também vem pelo ISBN, nesta ordem:
+
+1. uma foto sua em `frontend/assets/versos/<isbn>.jpg` (ex.: `9780321125217.jpg`), se existir;
+2. a **contracapa real do Google Books**, buscada pelo ISBN;
+3. se o livro não tiver contracapa em nenhuma das duas, uma contracapa **gerada** com a sinopse
+   (campo opcional `sinopse`, até 600 caracteres), editora e páginas (Open Library), a cor média
+   da capa e um **código de barras EAN-13 desenhado a partir do ISBN**.
+
+O catálogo do seed (`prisma/catalogo.js`) só inclui livros que têm **capa e contracapa reais**
+confirmadas pelo ISBN, uma edição de cada. A contracapa do Google Books só é confiável no tamanho
+padrão (128 px de largura), por isso ela aparece um pouco suave. Imagens de capa: Open Library;
+contracapas: Google Books.
+
+Os livros são **3D** (CSS puro, sem biblioteca): na grade o livro inclina para onde o mouse está e,
+ao abrir um livro, dá para **arrastar para girá-lo** (ou usar as setas do teclado e os botões
+Capa / Lombada / Verso / Páginas). O giro automático para assim que você pega no livro e respeita a
+preferência de "reduzir movimento" do sistema.
+
+Para ter dados na tela, rode o seed antes (`npm run seed`). O CORS está liberado, então abrir
+`frontend/index.html` direto do disco também funciona, desde que a API esteja em `localhost:3000`.
 
 ### 6. Testes
 
@@ -681,7 +720,7 @@ library-api/
 │   │
 │   ├── interfaces/
 │   │   ├── controllers/         (Book, User, Loan, parseId)
-│   │   ├── middlewares/         (asyncHandler, errorHandler, notFound, validate)
+│   │   ├── middlewares/         (asyncHandler, errorHandler, notFound, validate, cors)
 │   │   ├── routes/              (livros, usuarios, emprestimos, index)
 │   │   └── validators/          (schemas Zod de livros, usuários e empréstimos)
 │   │
@@ -691,6 +730,8 @@ library-api/
 │   │
 │   └── config/
 │       └── container.js         (injeção de dependências)
+│
+├── frontend/                    (index.html, app.js, style.css, assets/ratinho-leitor.svg)
 │
 ├── tests/
 │   ├── helpers/

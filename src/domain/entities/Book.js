@@ -18,6 +18,7 @@ class Book {
     categoria,
     quantidadeTotal,
     quantidadeDisponivel,
+    sinopse = null,
     createdAt = null,
     updatedAt = null,
   }) {
@@ -29,6 +30,7 @@ class Book {
     this.quantidadeTotal = quantidadeTotal;
     // Livro recem-cadastrado tem todos os exemplares disponiveis.
     this.quantidadeDisponivel = quantidadeDisponivel ?? quantidadeTotal;
+    this.sinopse = sinopse;
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
   }

@@ -46,5 +46,19 @@ module.exports = [
     },
   },
 
+  // Front-end roda no navegador (scripts classicos, nao CommonJS)
+  {
+    files: ['frontend/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        ...globals.browser,
+      },
+    },
+    rules: {
+      'no-empty': ['error', { allowEmptyCatch: true }],
+    },
+  },
+
   prettier,
 ];

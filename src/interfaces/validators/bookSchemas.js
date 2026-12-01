@@ -14,6 +14,12 @@ const createBookSchema = z.object({
   isbn: textoObrigatorio('isbn'),
   categoria: textoObrigatorio('categoria'),
   quantidadeTotal: inteiroPositivo('quantidadeTotal'),
+  // Opcional: texto exibido na contracapa do livro.
+  sinopse: z
+    .string({ invalid_type_error: 'O campo sinopse deve ser um texto.' })
+    .trim()
+    .max(600, 'O campo sinopse deve ter no maximo 600 caracteres.')
+    .optional(),
 });
 
 /** Corpo de PUT /livros/:id: os mesmos campos, todos opcionais, mas ao menos um. */

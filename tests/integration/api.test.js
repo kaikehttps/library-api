@@ -76,6 +76,40 @@ describe('Livros', () => {
     expect(vazio.body.detalhes[0].mensagem).toMatch(/ao menos um campo/);
   });
 
+  it('sinopse e opcional: e salva, devolvida, atualizada e apagada', async () => {
+    const sem = await request(app).post('/livros').send(LIVRO).expect(201);
+    expect(sem.body.sinopse).toBeNull();
+
+    const com = await request(app)
+      .post('/livros')
+      .send({ ...LIVRO, isbn: '111', sinopse: '  Um resumo curto.  ' })
+      .expect(201);
+    expect(com.body.sinopse).toBe('Um resumo curto.');
+
+    const editada = await request(app)
+      .put('/livros/' + com.body.id)
+      .send({ sinopse: 'Outro resumo.' })
+      .expect(200);
+    expect(editada.body.sinopse).toBe('Outro resumo.');
+
+    const apagada = await request(app)
+      .put('/livros/' + com.body.id)
+      .send({ sinopse: '' })
+      .expect(200);
+    expect(apagada.body.sinopse).toBeNull();
+  });
+
+  it('sinopse com mais de 600 caracteres retorna 400', async () => {
+    const resposta = await request(app)
+      .post('/livros')
+      .send({ ...LIVRO, sinopse: 'a'.repeat(601) })
+      .expect(400);
+    expect(resposta.body.detalhes[0]).toEqual({
+      campo: 'sinopse',
+      mensagem: 'O campo sinopse deve ter no maximo 600 caracteres.',
+    });
+  });
+
   it('DELETE /livros/:id remove e depois retorna 404', async () => {
     await request(app).post('/livros').send(LIVRO).expect(201);
     await request(app).delete('/livros/1').expect(204);
@@ -214,6 +248,28 @@ describe('Infraestrutura HTTP', () => {
 
     const resposta = await request(app).get('/livros').expect(500);
     expect(resposta.body).toEqual({ erro: 'Erro interno do servidor.' });
+  });
+
+  it('serve o front-end na raiz', async () => {
+    const pagina = await request(app).get('/').expect(200).expect('Content-Type', /html/);
+    expect(pagina.text).toContain('<title>Biblioteca');
+    await request(app)
+      .get('/app.js')
+      .expect(200)
+      .expect('Content-Type', /javascript/);
+  });
+
+  it('libera CORS e responde o preflight, para o front aberto fora do Express', async () => {
+    const resposta = await request(app)
+      .options('/livros/1')
+      .set('Origin', 'null')
+      .set('Access-Control-Request-Method', 'PUT')
+      .expect(204);
+    expect(resposta.headers['access-control-allow-origin']).toBe('*');
+    expect(resposta.headers['access-control-allow-methods']).toMatch(/PATCH/);
+
+    const get = await request(app).get('/livros').expect(200);
+    expect(get.headers['access-control-allow-origin']).toBe('*');
   });
 
   it('serve a documentacao Swagger', async () => {

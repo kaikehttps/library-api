@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Biblioteca · Library API</title>
+    <meta name="description" content="Gerenciamento de livros, usuários e empréstimos." />
+    <link rel="icon" href="assets/ratinho-leitor.svg" type="image/svg+xml" />
+    <!-- Aplica o tema salvo antes da primeira pintura, para a página não piscar. -->
+    <script>
+      (function () {
+        var tema = null;
+        try {
+          tema = localStorage.getItem('biblioteca-tema');
+        } catch (e) {}
+        var escuro =
+          tema === 'escuro' ||
+          (tema !== 'claro' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
+      })();
+    </script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#livros" aria-label="Biblioteca — início">
+          <img src="assets/ratinho-leitor.svg" alt="" />
+          <span>Biblioteca<i>.</i></span>
+        </a>
+        <nav id="nav" aria-label="Navegação principal"></nav>
+        <button id="theme" class="icon-btn" type="button" aria-label="Alternar tema"></button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-head">
+        <div>
+          <h1 id="title"></h1>
+          <p id="subtitle"></p>
+        </div>
+        <button id="create" class="btn primary" type="button"></button>
+      </div>
+
+      <section id="stats" class="stats" aria-label="Resumo"></section>
+      <div id="toolbar" class="toolbar"></div>
+      <section id="results" aria-live="polite"></section>
+
+      <footer class="footer">
+        <span>Biblioteca · projeto acadêmico</span>
+        <a href="/api-docs" target="_blank" rel="noopener">Documentação da API</a>
+      </footer>
+    </main>
+
+    <dialog id="modal">
+      <form id="form" novalidate>
+        <div class="modal-head">
+          <h2 id="modalTitle"></h2>
+          <button type="button" class="icon-btn" data-close aria-label="Fechar"></button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+        <p id="error" class="form-error" role="alert"></p>
+        <div id="modalFoot" class="modal-foot"></div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

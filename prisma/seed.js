@@ -1,4 +1,5 @@
 const prisma = require('../src/infrastructure/database/prisma');
+const catalogo = require('./catalogo');
 const { TIPOS_USUARIO } = require('../src/domain/entities/User');
 const { STATUS_EMPRESTIMO } = require('../src/domain/entities/Loan');
 const { LoanStrategyFactory } = require('../src/domain/strategies/LoanStrategyFactory');
@@ -33,59 +34,19 @@ async function main() {
   await limparBanco();
 
   console.log('Cadastrando livros...');
-  const livros = await Promise.all([
-    prisma.book.create({
-      data: {
-        titulo: 'Clean Architecture',
-        autor: 'Robert C. Martin',
-        isbn: '9780134494166',
-        categoria: 'Engenharia de Software',
-        quantidadeTotal: 3,
-        quantidadeDisponivel: 3,
-      },
-    }),
-    prisma.book.create({
-      data: {
-        titulo: 'Design Patterns: Elements of Reusable Object-Oriented Software',
-        autor: 'Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides',
-        isbn: '9780201633610',
-        categoria: 'Engenharia de Software',
-        quantidadeTotal: 2,
-        quantidadeDisponivel: 2,
-      },
-    }),
-    prisma.book.create({
-      data: {
-        titulo: 'Domain-Driven Design',
-        autor: 'Eric Evans',
-        isbn: '9780321125217',
-        categoria: 'Engenharia de Software',
-        quantidadeTotal: 2,
-        quantidadeDisponivel: 2,
-      },
-    }),
-    prisma.book.create({
-      data: {
-        titulo: 'Refactoring',
-        autor: 'Martin Fowler',
-        isbn: '9780134757599',
-        categoria: 'Engenharia de Software',
-        quantidadeTotal: 1,
-        quantidadeDisponivel: 1,
-      },
-    }),
-    // Livro sem exemplar disponivel: serve para demonstrar a REGRA 4 (409).
-    prisma.book.create({
-      data: {
-        titulo: 'Algoritmos: Teoria e Pratica',
-        autor: 'Thomas H. Cormen',
-        isbn: '9788535236996',
-        categoria: 'Algoritmos',
-        quantidadeTotal: 1,
-        quantidadeDisponivel: 0,
-      },
-    }),
-  ]);
+  // Catalogo (com sinopse de cada livro) em prisma/catalogo.js.
+  // As posicoes 0 a 4 sao usadas nas demonstracoes mais abaixo.
+  const livros = [];
+  for (const dados of catalogo) {
+    livros.push(
+      await prisma.book.create({
+        data: {
+          ...dados,
+          quantidadeDisponivel: dados.quantidadeDisponivel ?? dados.quantidadeTotal,
+        },
+      })
+    );
+  }
 
   console.log('Cadastrando usuarios...');
   const [aluno, professor, alunoAtrasado] = await Promise.all([
@@ -114,6 +75,23 @@ async function main() {
       },
     }),
   ]);
+
+  await prisma.user.createMany({
+    data: [
+      {
+        nome: 'Marina Costa',
+        matricula: '2024004',
+        email: 'marina.costa@universidade.edu.br',
+        tipo: TIPOS_USUARIO.ALUNO,
+      },
+      {
+        nome: 'Helena Duarte',
+        matricula: '2024005',
+        email: 'helena.duarte@universidade.edu.br',
+        tipo: TIPOS_USUARIO.PROFESSOR,
+      },
+    ],
+  });
 
   console.log('Cadastrando emprestimos...');
 

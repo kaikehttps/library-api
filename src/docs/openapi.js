@@ -224,6 +224,12 @@ const openapi = {
           isbn: { type: 'string', example: '9780134494166' },
           categoria: { type: 'string', example: 'Engenharia de Software' },
           quantidadeTotal: { type: 'integer', minimum: 1, example: 3 },
+          sinopse: {
+            type: 'string',
+            maxLength: 600,
+            description: 'Opcional. Texto exibido na contracapa.',
+            example: 'Como organizar software em camadas independentes de frameworks.',
+          },
         },
       },
       LivroAtualizacao: {
@@ -235,6 +241,7 @@ const openapi = {
           isbn: { type: 'string' },
           categoria: { type: 'string' },
           quantidadeTotal: { type: 'integer', minimum: 1 },
+          sinopse: { type: 'string', maxLength: 600, description: 'Texto vazio apaga a sinopse.' },
         },
         example: { quantidadeTotal: 5 },
       },
@@ -248,6 +255,7 @@ const openapi = {
           categoria: { type: 'string', example: 'Engenharia de Software' },
           quantidadeTotal: { type: 'integer', example: 3 },
           quantidadeDisponivel: { type: 'integer', example: 2 },
+          sinopse: { type: 'string', nullable: true },
           createdAt: { type: 'string', format: 'date-time' },
           updatedAt: { type: 'string', format: 'date-time' },
         },

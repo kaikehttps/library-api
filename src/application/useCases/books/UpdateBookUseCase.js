@@ -12,7 +12,7 @@ class UpdateBookUseCase {
     this.bookRepository = bookRepository;
   }
 
-  async execute(id, { titulo, autor, isbn, categoria, quantidadeTotal }) {
+  async execute(id, { titulo, autor, isbn, categoria, quantidadeTotal, sinopse }) {
     const livro = await this.bookRepository.findById(id);
     if (!livro) {
       throw new AppError('Livro nao encontrado.', 404);
@@ -29,6 +29,8 @@ class UpdateBookUseCase {
     if (titulo !== undefined) livro.titulo = titulo;
     if (autor !== undefined) livro.autor = autor;
     if (categoria !== undefined) livro.categoria = categoria;
+    // Texto vazio apaga a sinopse.
+    if (sinopse !== undefined) livro.sinopse = sinopse || null;
     if (quantidadeTotal !== undefined) livro.alterarQuantidadeTotal(quantidadeTotal);
 
     return this.bookRepository.update(livro);

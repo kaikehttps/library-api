@@ -12,14 +12,14 @@ class CreateBookUseCase {
     this.bookRepository = bookRepository;
   }
 
-  async execute({ titulo, autor, isbn, categoria, quantidadeTotal }) {
+  async execute({ titulo, autor, isbn, categoria, quantidadeTotal, sinopse }) {
     const livroComMesmoIsbn = await this.bookRepository.findByIsbn(isbn);
     if (livroComMesmoIsbn) {
       throw new AppError(`Ja existe um livro cadastrado com o ISBN ${isbn}.`, 409);
     }
 
     // quantidadeDisponivel nao vem do cliente: livro novo tem todos os exemplares livres.
-    const livro = new Book({ titulo, autor, isbn, categoria, quantidadeTotal });
+    const livro = new Book({ titulo, autor, isbn, categoria, quantidadeTotal, sinopse });
     return this.bookRepository.create(livro);
   }
 }
