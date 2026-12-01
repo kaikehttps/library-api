@@ -1,0 +1,12 @@
+# A barra inicial restringe a regra a pasta da raiz. Sem ela, "docs" tambem
+# ignoraria src/docs (a especificacao Swagger usada pela API).
+node_modules
+/coverage
+/.git
+.env
+.env.*
+*.db
+*.db-journal
+/tests
+/docs
+/swagger.json

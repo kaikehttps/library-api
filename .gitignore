@@ -27,3 +27,6 @@ Thumbs.db
 
 # Especificacao OpenAPI exportada por `npm run swagger` (a fonte e src/docs/openapi.js)
 swagger.json
+
+.vercel
+.env*

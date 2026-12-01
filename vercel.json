@@ -1,0 +1,43 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run vercel-build",
+  "outputDirectory": "frontend",
+  "build": {
+    "env": {
+      "DATABASE_URL": "file:./demo.db"
+    }
+  },
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{prisma/demo.db,node_modules/swagger-ui-dist/**}",
+      "maxDuration": 15
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/livros/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/usuarios/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/emprestimos/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/api-docs",
+      "destination": "/api"
+    },
+    {
+      "source": "/api-docs/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/api-docs.json",
+      "destination": "/api"
+    }
+  ]
+}

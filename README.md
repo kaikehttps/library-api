@@ -661,6 +661,21 @@ npm test              # executa os testes
 npm run test:coverage # testes + relatório de cobertura
 ```
 
+### 7. Deploy na Vercel
+
+O projeto está publicado em **https://library-api-gamma-pink.vercel.app** (front-end, API e `/api-docs`).
+Para publicar de novo, na raiz do projeto: `npx vercel deploy --prod`.
+
+Como funciona: `vercel.json` serve a pasta `frontend/` como site estático e encaminha as rotas da API
+(`/livros`, `/usuarios`, `/emprestimos`, `/api-docs`) para a função `api/index.js`, que exporta o mesmo app
+Express usado localmente. No *build* (`npm run vercel-build`) o Prisma gera o client, aplica as migrations e
+roda o seed num banco `prisma/demo.db`, que vai junto com a função.
+
+> ⚠️ **Os dados não são permanentes.** A Vercel não guarda arquivos entre execuções, então o banco SQLite
+> é copiado para a pasta temporária de cada instância. O que for cadastrado no site publicado vale só para
+> aquela instância e volta ao estado do seed quando ela reinicia. É suficiente para demonstração; para
+> dados permanentes seria preciso trocar o SQLite por um banco hospedado (Postgres, Turso...).
+
 ### Utilitário
 
 ```bash
