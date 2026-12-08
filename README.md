@@ -170,6 +170,9 @@ O projeto segue **Clean Architecture em camadas**. A regra fundamental é que as
 apontam sempre **para dentro**: o domínio não conhece ninguém, e a infraestrutura é um
 detalhe substituível.
 
+> 📐 Diagramas UML: [Diagrama de Classes](docs/diagrama-de-classes.md) e
+> [Diagrama de Arquitetura](docs/diagrama-de-arquitetura.md).
+
 ```
 Request → Routes → Validators (Zod) → Controllers → Use Cases → Repositories → Prisma → SQLite
 ```

@@ -30,3 +30,4 @@ swagger.json
 
 .vercel
 .env*
+!.env.example
