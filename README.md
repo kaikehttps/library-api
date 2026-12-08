@@ -202,7 +202,8 @@ Request → Routes → Validators (Zod) → Controllers → Use Cases → Reposi
 
 ```mermaid
 flowchart TD
-    REQ([HTTP Request]) --> ROUTES[Routes]
+    FRONT([Front-end — frontend/]) --> REQ([HTTP Request])
+    REQ --> ROUTES[Routes]
     ROUTES --> VAL[Validators / Zod]
     VAL --> CTRL[Controllers]
     CTRL --> UC[Use Cases]
@@ -216,7 +217,7 @@ flowchart TD
     classDef pronto fill:#166534,stroke:#0b3d20,color:#ffffff
     classDef pendente fill:#475569,stroke:#1e293b,color:#e2e8f0,stroke-dasharray: 5 5
 
-    class ROUTES,VAL,CTRL,UC,REPO,DOM,STR,PRISMA,DB pronto
+    class FRONT,REQ,ROUTES,VAL,CTRL,UC,REPO,DOM,STR,PRISMA,DB pronto
 ```
 
 > 🟩 verde = implementado. A validação com Zod fica entre as rotas e os controllers: dados inválidos
