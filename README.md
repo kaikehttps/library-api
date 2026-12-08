@@ -569,8 +569,18 @@ npm install
 
 ### 2. Configurar as variáveis de ambiente
 
-Crie um arquivo chamado `.env` na raiz do projeto com o conteúdo abaixo.
-Ele não vem no repositório porque está no `.gitignore` — arquivos de ambiente não devem ser versionados.
+Copie o modelo `.env.example` para `.env`:
+
+```bash
+# Windows (PowerShell)
+Copy-Item .env.example .env
+
+# Linux / macOS
+cp .env.example .env
+```
+
+O `.env` não vem no repositório porque está no `.gitignore` — arquivos de ambiente não devem ser versionados.
+O conteúdo do modelo é:
 
 ```env
 # Conexão do Prisma com o SQLite.
