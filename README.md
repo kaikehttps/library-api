@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/logo.png" alt="Logo da Library API — ratinho leitor" width="180" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-claro.png" />
+  <img src="docs/logo.png" alt="Logo da Library API — ratinho leitor" width="180" />
+</picture>
 
 # 📚 Library API
 
