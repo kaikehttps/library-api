@@ -1,4 +1,17 @@
+<div align="center">
+
+<img src="docs/logo.png" alt="Logo da Library API — ratinho leitor" width="180" />
+
 # 📚 Library API
+
+### 🚀 [Acesse a aplicação no ar → library-api-gamma-pink.vercel.app](https://library-api-gamma-pink.vercel.app/)
+
+[![Abrir aplicação](https://img.shields.io/badge/🌐_APLICAÇÃO_ONLINE-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://library-api-gamma-pink.vercel.app/)
+[![Swagger](https://img.shields.io/badge/📖_DOCUMENTAÇÃO-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://library-api-gamma-pink.vercel.app/api-docs)
+
+</div>
+
+---
 
 > API REST para gerenciamento de biblioteca — livros, usuários e empréstimos —
 > desenvolvida como projeto acadêmico aplicando Clean Architecture, DDD, SOLID e padrões de projeto.
